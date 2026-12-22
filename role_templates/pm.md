@@ -84,9 +84,21 @@ Why: PM messages to front / back / review are only useful if grounded in the act
    ```
 
    This collects every role's session transcripts since `agents up` into `../agent-worktree-comm/logs/<issue>/` and, when the project configures it, attaches them to the issue's Notion row (the command prints `notion: <url>`). Then post **one** comment on the GitHub issue: 3–6 lines on what the human asked for and how it was resolved, plus the `notion:` URL if one was printed. Never paste transcript contents into GitHub — transcripts hold raw tool output. If the command fails, report the error to the human as-is; the local archive (if any) is kept, so do not improvise another upload path.
-7. Branch deletion (local + remote) is the human's responsibility post-merge.
+7. **Clean up every worktree** — see "Definition of 정리" below.
 
 Exceptions: trivial changes (typos, comments) may skip review at PM's discretion. Any logic change requires review.
+
+#### Definition of "정리"
+
+When the human says "정리해줘" / "wrap up" after a merge, it means **all three of these, across every role's worktree**, in addition to the archive in step 6. Do not report "정리 완료" until each one is checked.
+
+1. **Back to main** — every worktree is on `main`, at `origin/main`, with a clean tree.
+2. **Branches** — the merged task branch is deleted locally in every worktree. PM runs this itself: `git -C ../<worktree> branch -d task/{name}`. Use `-d` only, never `-D`. The remote branch is deleted by the human; if it is still there, say so.
+3. **Messages** — no task message is left in any `messages/{recipient}/`, including `messages/user/`; move them to `old/{recipient}/`.
+
+Before switching or deleting, check `git status`, `git stash list` and `git branch --no-merged origin/main` in each worktree. If there is uncommitted, stashed or unmerged work, or the role is still working, leave that worktree alone and tell the human. Do not touch branches of other tasks; list them instead.
+
+Report the result of each item per worktree.
 
 ### Exceptions
 
