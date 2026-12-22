@@ -103,9 +103,9 @@ review: 누적된 sha 전체 검토 → blocker/major 피드백 또는 approved 
   ↓
 PM: 한 PR 생성 (gh pr create, 본문에 Closes #issue) → 메시지 아카이브 → task 브랜치에서 대기
   ↓
-사람: 테스트 → 머지 + 브랜치 삭제 → PM 에 머지 완료 알림
+사람: 테스트 → 머지 + 원격 브랜치 삭제 → PM 에 머지 완료 알림
   ↓
-PM: main 으로 복귀
+PM: 정리 (모든 워크트리 main 복귀 + 로컬 브랜치 삭제 + 메시지 정리)
 ```
 
 **한 브랜치 = 한 PR.** backend / frontend 가 같은 task 면 같은 브랜치에 누적되고, **PR 도 하나로 묶인다**. 분리 PR (backend PR + frontend PR) 은 명시 예외 케이스 (예: API contract 를 frontend 가 소비하기 전 backend pre-publish 가 필요한 경우) 가 아니면 금지. 분리하고 싶으면 task 자체를 두 이슈로 쪼개고 두 브랜치를 만든 다음 시작했어야 한다 — 작업 도중에 갈라치기 하지 않는다.
@@ -189,7 +189,8 @@ Details: see the review worktree's role instructions (`CLAUDE.md` or `AGENTS.md`
 - After approval, PM **creates** the PR (`gh pr create`). Body must include `Closes #123` so the issue auto-closes on merge.
 - **A human performs the actual merge.** PM / agents never run `gh pr merge` or merge directly.
 - At PR creation time, PM archives related messages to `old/{recipient}/` (the human's merge is treated as an external event).
-- Branch deletion (local + remote) is the human's responsibility post-merge.
+- Remote branch deletion is the human's responsibility post-merge.
+- **"정리" / "wrap up"** after a merge means all three, across every role's worktree: back on an up-to-date `main`, the merged local task branch deleted (`git branch -d` only), and task messages moved to `old/{recipient}/`. PM does this and leaves any worktree with uncommitted, stashed or unmerged work alone. Full definition: PM's role instructions, generated from `role_templates/pm.md`.
 - Once the human confirms the merge (or asks PM to wrap the task up), PM runs `agents archive <issue>`: every role's session transcripts since `agents up` are saved to `logs/<issue>/` and, if the project configures a Notion issue database, attached to that issue's row. PM then leaves a short summary comment (with the Notion link) on the GitHub issue. Transcripts themselves never go to GitHub.
 
 #### Exceptions
