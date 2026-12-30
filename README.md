@@ -352,7 +352,7 @@ The commands below apply only to the legacy Claude internal monitoring mode with
 
 ### Stall Detection
 
-`agents up` also starts a `stall-watch` window in the PM session. While a task is in progress (PM worktree on a task branch), if **every** role's pane stays unchanged for `STALL_CHECK_MINUTES` (default 15), it writes a check request to `messages/pm/` with `from: watcher` and the tail of each role's screen. PM decides who is waiting on what (see the PM role instructions). A role that ended its turn while a background shell is still running counts as busy, not idle. The request is sent once per stall.
+`agents up` also starts a `stall-watch` window in the PM session. While a task is in progress (PM worktree on a task branch), if **every** role's pane stays unchanged for `STALL_CHECK_MINUTES` (default 15), it writes a check request to `messages/pm/` with `from: watcher` and the tail of each role's screen. PM decides who is waiting on what (see the PM role instructions). A role that ended its turn while a background shell is still running counts as busy, not idle. The request is sent once per stall: after one, the next needs a role other than PM to move and the stalled screens to differ from the ones in the last request, so a brief redraw that returns to the same screens sends nothing. Switching to another task branch, or visiting the default branch, starts over: the last request is forgotten and the stillness counts from then.
 
 ### Watch Target per Agent
 
